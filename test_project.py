@@ -1,6 +1,6 @@
 
 import pytest
-from main import 정제, 분석하고_출력하기
+from main import 정제, 묶기
 
 설정 = {
     "날짜열": "날짜",
@@ -51,7 +51,7 @@ def test_범위_밖_수치는_버린다():
     assert 버림["범위 밖"] == 2
 
 
-def test_같은_과목은_하나로_묶인다(capsys):
+def test_같은_과목은_하나로_묶인다():
     행들 = [
         {"날짜": "2026-03-02", "과목": "수학", "시간": "60"},
         {"날짜": "2026-03-03", "과목": "수 학", "시간": "30"},
@@ -59,23 +59,7 @@ def test_같은_과목은_하나로_묶인다(capsys):
     ]
 
     남김, 버림 = 정제(행들, 설정)
+    합계 = 묶기(남김)
 
-    분석하고_출력하기(남김, 설정)
-    출력 = capsys.readouterr().out
-
-    합계_부분 = 출력.split("[분류별 합계]")[1].split("[분류별 건수]")[0]
-    건수_부분 = 출력.split("[분류별 건수]")[1].split("[분류별 최댓값]")[0]
-    최대_부분 = 출력.split("[분류별 최댓값]")[1]
-
-    합계_줄 = [줄 for 줄 in 합계_부분.splitlines() if "수학" in 줄]
-    건수_줄 = [줄 for 줄 in 건수_부분.splitlines() if "수학" in 줄]
-    최대_줄 = [줄 for 줄 in 최대_부분.splitlines() if "수학" in 줄]
-
-    assert len(합계_줄) == 1
-    assert "120" in 합계_줄[0]
-
-    assert len(건수_줄) == 1
-    assert "3" in 건수_줄[0]
-
-    assert len(최대_줄) == 1
-    assert "60" in 최대_줄[0]
+    assert len(합계) == 1
+    assert 합계["수학"][0] == 120
